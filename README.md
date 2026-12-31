@@ -1,6 +1,7 @@
 # `Causal-JEPA`: Unified Decoder-Free Causal World Models in PyTorch
 
 [![CI](https://github.com/michielkosters/causal-jepa/actions/workflows/ci.yml/badge.svg)](https://github.com/michielkosters/causal-jepa/actions/workflows/ci.yml)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/michielkosters/causal-jepa/blob/main/notebooks/metaworld_colab_t4.ipynb)
 [![Hub & Live 60-FPS Demos](https://img.shields.io/badge/🌐%20Live%20Demos-michielkosters.github.io%2Fjepa-00f5d4.svg)](https://michielkosters.github.io/jepa)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-1565C0.svg)](paper/main.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
