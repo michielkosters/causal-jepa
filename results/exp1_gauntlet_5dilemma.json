@@ -1,0 +1,518 @@
+{
+  "rows": {
+    "RNN-LeWM": [
+      {
+        "r2_pos_vis": 0.231,
+        "r2_pos_occ": 0.24,
+        "r2_u": 0.376,
+        "r2_fork": -0.001,
+        "r2_dconf": 0.049,
+        "r2_dact": 0.038,
+        "r2_dslow": 0.003,
+        "ood_do_mse": 33.258,
+        "off_manifold": 0.0
+      },
+      {
+        "r2_pos_vis": 0.262,
+        "r2_pos_occ": 0.189,
+        "r2_u": 0.346,
+        "r2_fork": 0.001,
+        "r2_dconf": 0.089,
+        "r2_dact": 0.03,
+        "r2_dslow": 0.035,
+        "ood_do_mse": 71.418,
+        "off_manifold": 0.0
+      },
+      {
+        "r2_pos_vis": 0.202,
+        "r2_pos_occ": 0.229,
+        "r2_u": 0.372,
+        "r2_fork": 0.005,
+        "r2_dconf": 0.035,
+        "r2_dact": 0.044,
+        "r2_dslow": 0.019,
+        "ood_do_mse": 2.404,
+        "off_manifold": 0.0
+      }
+    ],
+    "ACE-JEPA (Paper 1)": [
+      {
+        "r2_pos_vis": 0.59,
+        "r2_pos_occ": 0.237,
+        "r2_u": 0.415,
+        "r2_fork": 0.269,
+        "r2_dconf": 0.91,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.057,
+        "ood_do_mse": 1.206,
+        "off_manifold": 1.0
+      },
+      {
+        "r2_pos_vis": 0.562,
+        "r2_pos_occ": 0.149,
+        "r2_u": 0.39,
+        "r2_fork": 0.303,
+        "r2_dconf": 0.825,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.054,
+        "ood_do_mse": 1.075,
+        "off_manifold": 0.984
+      },
+      {
+        "r2_pos_vis": 0.639,
+        "r2_pos_occ": 0.233,
+        "r2_u": 0.432,
+        "r2_fork": 0.265,
+        "r2_dconf": 0.906,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.018,
+        "ood_do_mse": 1.065,
+        "off_manifold": 1.0
+      }
+    ],
+    "BACE-JEPA (Paper 2)": [
+      {
+        "r2_pos_vis": 0.636,
+        "r2_pos_occ": 0.561,
+        "r2_u": 0.698,
+        "r2_fork": 0.312,
+        "r2_dconf": 0.894,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.048,
+        "ood_do_mse": 0.887,
+        "off_manifold": 0.996
+      },
+      {
+        "r2_pos_vis": 0.727,
+        "r2_pos_occ": 0.579,
+        "r2_u": 0.694,
+        "r2_fork": 0.203,
+        "r2_dconf": 0.909,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.11,
+        "ood_do_mse": 1.051,
+        "off_manifold": 1.0
+      },
+      {
+        "r2_pos_vis": 0.803,
+        "r2_pos_occ": 0.638,
+        "r2_u": 0.776,
+        "r2_fork": 0.327,
+        "r2_dconf": 0.778,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.042,
+        "ood_do_mse": 0.934,
+        "off_manifold": 1.0
+      }
+    ],
+    "Causal-JEPA (-Belief)": [
+      {
+        "r2_pos_vis": 0.51,
+        "r2_pos_occ": -0.147,
+        "r2_u": 0.342,
+        "r2_fork": 0.513,
+        "r2_dconf": 0.545,
+        "r2_dact": 0.821,
+        "r2_dslow": 0.439,
+        "ood_do_mse": 0.98,
+        "off_manifold": 0.35
+      },
+      {
+        "r2_pos_vis": 0.461,
+        "r2_pos_occ": 0.031,
+        "r2_u": 0.323,
+        "r2_fork": 0.864,
+        "r2_dconf": 0.761,
+        "r2_dact": 0.948,
+        "r2_dslow": 0.377,
+        "ood_do_mse": 1.523,
+        "off_manifold": 0.036
+      },
+      {
+        "r2_pos_vis": 0.406,
+        "r2_pos_occ": -0.179,
+        "r2_u": 0.26,
+        "r2_fork": 0.546,
+        "r2_dconf": 0.676,
+        "r2_dact": 0.96,
+        "r2_dslow": 0.475,
+        "ood_do_mse": 1.136,
+        "off_manifold": 0.249
+      }
+    ],
+    "Causal-JEPA (-DML/Lag)": [
+      {
+        "r2_pos_vis": 0.504,
+        "r2_pos_occ": 0.289,
+        "r2_u": 0.565,
+        "r2_fork": 0.148,
+        "r2_dconf": 0.634,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.053,
+        "ood_do_mse": 1.868,
+        "off_manifold": 0.228
+      },
+      {
+        "r2_pos_vis": 0.454,
+        "r2_pos_occ": 0.22,
+        "r2_u": 0.502,
+        "r2_fork": 0.162,
+        "r2_dconf": 0.682,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.037,
+        "ood_do_mse": 4.553,
+        "off_manifold": 0.273
+      },
+      {
+        "r2_pos_vis": 0.427,
+        "r2_pos_occ": 0.292,
+        "r2_u": 0.497,
+        "r2_fork": 0.2,
+        "r2_dconf": 0.686,
+        "r2_dact": 1.0,
+        "r2_dslow": 0.037,
+        "ood_do_mse": 2.991,
+        "off_manifold": 0.167
+      }
+    ],
+    "Causal-JEPA (-DACE)": [
+      {
+        "r2_pos_vis": 0.768,
+        "r2_pos_occ": 0.411,
+        "r2_u": 0.652,
+        "r2_fork": 0.24,
+        "r2_dconf": 0.49,
+        "r2_dact": 0.785,
+        "r2_dslow": 0.338,
+        "ood_do_mse": 0.73,
+        "off_manifold": 1.0
+      },
+      {
+        "r2_pos_vis": 0.727,
+        "r2_pos_occ": 0.435,
+        "r2_u": 0.632,
+        "r2_fork": 0.574,
+        "r2_dconf": 0.737,
+        "r2_dact": 0.925,
+        "r2_dslow": 0.322,
+        "ood_do_mse": 0.836,
+        "off_manifold": 1.0
+      },
+      {
+        "r2_pos_vis": 0.579,
+        "r2_pos_occ": 0.087,
+        "r2_u": 0.519,
+        "r2_fork": 0.448,
+        "r2_dconf": 0.672,
+        "r2_dact": 0.961,
+        "r2_dslow": 0.282,
+        "ood_do_mse": 1.069,
+        "off_manifold": 1.0
+      }
+    ],
+    "Unified Causal-JEPA": [
+      {
+        "r2_pos_vis": 0.693,
+        "r2_pos_occ": 0.18,
+        "r2_u": 0.611,
+        "r2_fork": 0.631,
+        "r2_dconf": 0.681,
+        "r2_dact": 0.971,
+        "r2_dslow": 0.339,
+        "ood_do_mse": 1.213,
+        "off_manifold": 0.318
+      },
+      {
+        "r2_pos_vis": 0.582,
+        "r2_pos_occ": 0.159,
+        "r2_u": 0.502,
+        "r2_fork": 0.673,
+        "r2_dconf": 0.675,
+        "r2_dact": 0.96,
+        "r2_dslow": 0.421,
+        "ood_do_mse": 1.127,
+        "off_manifold": 0.133
+      },
+      {
+        "r2_pos_vis": 0.568,
+        "r2_pos_occ": 0.113,
+        "r2_u": 0.484,
+        "r2_fork": 0.339,
+        "r2_dconf": 0.599,
+        "r2_dact": 0.933,
+        "r2_dslow": 0.56,
+        "ood_do_mse": 1.182,
+        "off_manifold": 0.156
+      }
+    ]
+  },
+  "summary": {
+    "RNN-LeWM": {
+      "r2_pos_vis": [
+        0.232,
+        0.024
+      ],
+      "r2_pos_occ": [
+        0.219,
+        0.022
+      ],
+      "r2_u": [
+        0.365,
+        0.013
+      ],
+      "r2_fork": [
+        0.002,
+        0.002
+      ],
+      "r2_dconf": [
+        0.058,
+        0.023
+      ],
+      "r2_dact": [
+        0.037,
+        0.006
+      ],
+      "r2_dslow": [
+        0.019,
+        0.013
+      ],
+      "ood_do_mse": [
+        35.693,
+        28.227
+      ],
+      "off_manifold": [
+        0.0,
+        0.0
+      ]
+    },
+    "ACE-JEPA (Paper 1)": {
+      "r2_pos_vis": [
+        0.597,
+        0.032
+      ],
+      "r2_pos_occ": [
+        0.206,
+        0.041
+      ],
+      "r2_u": [
+        0.412,
+        0.017
+      ],
+      "r2_fork": [
+        0.279,
+        0.017
+      ],
+      "r2_dconf": [
+        0.88,
+        0.039
+      ],
+      "r2_dact": [
+        1.0,
+        0.0
+      ],
+      "r2_dslow": [
+        0.043,
+        0.018
+      ],
+      "ood_do_mse": [
+        1.115,
+        0.064
+      ],
+      "off_manifold": [
+        0.995,
+        0.008
+      ]
+    },
+    "BACE-JEPA (Paper 2)": {
+      "r2_pos_vis": [
+        0.722,
+        0.068
+      ],
+      "r2_pos_occ": [
+        0.593,
+        0.033
+      ],
+      "r2_u": [
+        0.723,
+        0.038
+      ],
+      "r2_fork": [
+        0.281,
+        0.055
+      ],
+      "r2_dconf": [
+        0.86,
+        0.059
+      ],
+      "r2_dact": [
+        1.0,
+        0.0
+      ],
+      "r2_dslow": [
+        0.067,
+        0.031
+      ],
+      "ood_do_mse": [
+        0.957,
+        0.069
+      ],
+      "off_manifold": [
+        0.999,
+        0.002
+      ]
+    },
+    "Causal-JEPA (-Belief)": {
+      "r2_pos_vis": [
+        0.459,
+        0.042
+      ],
+      "r2_pos_occ": [
+        -0.098,
+        0.092
+      ],
+      "r2_u": [
+        0.308,
+        0.035
+      ],
+      "r2_fork": [
+        0.641,
+        0.158
+      ],
+      "r2_dconf": [
+        0.661,
+        0.089
+      ],
+      "r2_dact": [
+        0.91,
+        0.063
+      ],
+      "r2_dslow": [
+        0.43,
+        0.04
+      ],
+      "ood_do_mse": [
+        1.213,
+        0.228
+      ],
+      "off_manifold": [
+        0.212,
+        0.131
+      ]
+    },
+    "Causal-JEPA (-DML/Lag)": {
+      "r2_pos_vis": [
+        0.462,
+        0.032
+      ],
+      "r2_pos_occ": [
+        0.267,
+        0.033
+      ],
+      "r2_u": [
+        0.521,
+        0.031
+      ],
+      "r2_fork": [
+        0.17,
+        0.022
+      ],
+      "r2_dconf": [
+        0.667,
+        0.024
+      ],
+      "r2_dact": [
+        1.0,
+        0.0
+      ],
+      "r2_dslow": [
+        0.042,
+        0.008
+      ],
+      "ood_do_mse": [
+        3.137,
+        1.101
+      ],
+      "off_manifold": [
+        0.223,
+        0.043
+      ]
+    },
+    "Causal-JEPA (-DACE)": {
+      "r2_pos_vis": [
+        0.691,
+        0.081
+      ],
+      "r2_pos_occ": [
+        0.311,
+        0.159
+      ],
+      "r2_u": [
+        0.601,
+        0.059
+      ],
+      "r2_fork": [
+        0.421,
+        0.138
+      ],
+      "r2_dconf": [
+        0.633,
+        0.105
+      ],
+      "r2_dact": [
+        0.89,
+        0.076
+      ],
+      "r2_dslow": [
+        0.314,
+        0.024
+      ],
+      "ood_do_mse": [
+        0.878,
+        0.142
+      ],
+      "off_manifold": [
+        1.0,
+        0.0
+      ]
+    },
+    "Unified Causal-JEPA": {
+      "r2_pos_vis": [
+        0.614,
+        0.056
+      ],
+      "r2_pos_occ": [
+        0.151,
+        0.028
+      ],
+      "r2_u": [
+        0.532,
+        0.056
+      ],
+      "r2_fork": [
+        0.548,
+        0.149
+      ],
+      "r2_dconf": [
+        0.652,
+        0.037
+      ],
+      "r2_dact": [
+        0.955,
+        0.016
+      ],
+      "r2_dslow": [
+        0.44,
+        0.091
+      ],
+      "ood_do_mse": [
+        1.174,
+        0.036
+      ],
+      "off_manifold": [
+        0.202,
+        0.082
+      ]
+    }
+  },
+  "elapsed_sec": 702.0
+}

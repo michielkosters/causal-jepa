@@ -1,0 +1,161 @@
+{
+  "dml_r2_oof": 0.122,
+  "dml_alpha": 0.812,
+  "rows": {
+    "LeWM (SIGReg)": [
+      {
+        "r2_pose": -0.138,
+        "r2_conf": 0.113,
+        "ood_do_mse": 0.0323,
+        "shifted_cem_dist": 0.106
+      },
+      {
+        "r2_pose": -0.136,
+        "r2_conf": 0.015,
+        "ood_do_mse": 0.0341,
+        "shifted_cem_dist": 0.122
+      },
+      {
+        "r2_pose": -0.126,
+        "r2_conf": 0.028,
+        "ood_do_mse": 0.0345,
+        "shifted_cem_dist": 0.095
+      }
+    ],
+    "A2-JEPA Offline (LeWM+IDM)": [
+      {
+        "r2_pose": 0.163,
+        "r2_conf": 0.937,
+        "ood_do_mse": 0.0568,
+        "shifted_cem_dist": 0.105
+      },
+      {
+        "r2_pose": 0.309,
+        "r2_conf": 0.95,
+        "ood_do_mse": 0.0382,
+        "shifted_cem_dist": 0.088
+      },
+      {
+        "r2_pose": 0.409,
+        "r2_conf": 0.944,
+        "ood_do_mse": 0.0362,
+        "shifted_cem_dist": 0.097
+      }
+    ],
+    "ACE-JEPA (Marginal)": [
+      {
+        "r2_pose": 0.597,
+        "r2_conf": 0.92,
+        "ood_do_mse": 0.0822,
+        "shifted_cem_dist": 0.043
+      },
+      {
+        "r2_pose": 0.742,
+        "r2_conf": 0.791,
+        "ood_do_mse": 0.0216,
+        "shifted_cem_dist": 0.014
+      },
+      {
+        "r2_pose": 0.646,
+        "r2_conf": 0.875,
+        "ood_do_mse": 0.0323,
+        "shifted_cem_dist": 0.049
+      }
+    ],
+    "Causal-JEPA (DML Backdoor)": [
+      {
+        "r2_pose": -0.204,
+        "r2_conf": 0.311,
+        "ood_do_mse": 0.0417,
+        "shifted_cem_dist": 0.124
+      },
+      {
+        "r2_pose": 0.552,
+        "r2_conf": 0.587,
+        "ood_do_mse": 0.1009,
+        "shifted_cem_dist": 0.018
+      },
+      {
+        "r2_pose": 0.569,
+        "r2_conf": 0.757,
+        "ood_do_mse": 0.038,
+        "shifted_cem_dist": 0.047
+      }
+    ]
+  },
+  "summary": {
+    "LeWM (SIGReg)": {
+      "r2_pose": [
+        -0.1333,
+        0.0052
+      ],
+      "r2_conf": [
+        0.052,
+        0.0435
+      ],
+      "ood_do_mse": [
+        0.0336,
+        0.001
+      ],
+      "shifted_cem_dist": [
+        0.1077,
+        0.0111
+      ]
+    },
+    "A2-JEPA Offline (LeWM+IDM)": {
+      "r2_pose": [
+        0.2937,
+        0.101
+      ],
+      "r2_conf": [
+        0.9437,
+        0.0053
+      ],
+      "ood_do_mse": [
+        0.0437,
+        0.0093
+      ],
+      "shifted_cem_dist": [
+        0.0967,
+        0.0069
+      ]
+    },
+    "ACE-JEPA (Marginal)": {
+      "r2_pose": [
+        0.6617,
+        0.0602
+      ],
+      "r2_conf": [
+        0.862,
+        0.0535
+      ],
+      "ood_do_mse": [
+        0.0454,
+        0.0264
+      ],
+      "shifted_cem_dist": [
+        0.0353,
+        0.0153
+      ]
+    },
+    "Causal-JEPA (DML Backdoor)": {
+      "r2_pose": [
+        0.3057,
+        0.3605
+      ],
+      "r2_conf": [
+        0.5517,
+        0.1838
+      ],
+      "ood_do_mse": [
+        0.0602,
+        0.0288
+      ],
+      "shifted_cem_dist": [
+        0.063,
+        0.0447
+      ]
+    }
+  },
+  "elapsed_sec": 331.6
+}

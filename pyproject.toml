@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "causal-jepa"
+version = "0.1.0"
+description = "Unified Causal-JEPA: Decoder-free, reward-free, EMA-free world modeling unifying BACE, Lagged Backdoor I-ACE, DACE, and H-ACE+IQE."
+requires-python = ">=3.9"
+dependencies = ["torch>=2.0"]
+
+[tool.setuptools.packages.find]
+include = ["causal_jepa*"]

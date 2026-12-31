@@ -1,0 +1,462 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "steps": 1800,
+  "dml_stats": [
+    {
+      "seed": 0,
+      "r2_oof": 0.344,
+      "alpha": 1.0
+    },
+    {
+      "seed": 1,
+      "r2_oof": 0.334,
+      "alpha": 1.0
+    },
+    {
+      "seed": 2,
+      "r2_oof": 0.345,
+      "alpha": 1.0
+    }
+  ],
+  "rows": {
+    "Naive H-LeWM + IQE": [
+      {
+        "r2_pos_vis": -0.087,
+        "r2_pos_occ": 0.787,
+        "r2_pos_occ_local": -0.568,
+        "r2_wind": -0.073,
+        "r2_dconf": -0.027,
+        "r2_dact": -0.003,
+        "r2_dslow": 0.223,
+        "r2_dconf_b": -0.072,
+        "r2_dslow_b": 0.283,
+        "off_manifold_1step": 0.473,
+        "off_manifold_h4": 0.446,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.231,
+        "elapsed_sec": 73.4
+      },
+      {
+        "r2_pos_vis": -0.075,
+        "r2_pos_occ": 0.777,
+        "r2_pos_occ_local": -0.777,
+        "r2_wind": -0.028,
+        "r2_dconf": -0.011,
+        "r2_dact": -0.002,
+        "r2_dslow": 0.146,
+        "r2_dconf_b": -0.029,
+        "r2_dslow_b": 0.46,
+        "off_manifold_1step": 0.486,
+        "off_manifold_h4": 0.486,
+        "plan_success": 5.0,
+        "plan_best_dist": 0.969,
+        "elapsed_sec": 85.2
+      },
+      {
+        "r2_pos_vis": -0.008,
+        "r2_pos_occ": 0.801,
+        "r2_pos_occ_local": -0.466,
+        "r2_wind": -0.053,
+        "r2_dconf": -0.008,
+        "r2_dact": -0.014,
+        "r2_dslow": 0.12,
+        "r2_dconf_b": -0.015,
+        "r2_dslow_b": 0.305,
+        "off_manifold_1step": 0.623,
+        "off_manifold_h4": 0.459,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.021,
+        "elapsed_sec": 84.5
+      }
+    ],
+    "ACE-JEPA (Flat, Marg, M=1) + IQE": [
+      {
+        "r2_pos_vis": 0.003,
+        "r2_pos_occ": 0.849,
+        "r2_pos_occ_local": -0.117,
+        "r2_wind": 0.005,
+        "r2_dconf": 0.001,
+        "r2_dact": 0.999,
+        "r2_dslow": 0.02,
+        "r2_dconf_b": 0.001,
+        "r2_dslow_b": 0.02,
+        "off_manifold_1step": 0.486,
+        "off_manifold_h4": 0.419,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.481,
+        "elapsed_sec": 29.1
+      },
+      {
+        "r2_pos_vis": -0.01,
+        "r2_pos_occ": 0.853,
+        "r2_pos_occ_local": -0.174,
+        "r2_wind": 0.006,
+        "r2_dconf": 0.01,
+        "r2_dact": 0.999,
+        "r2_dslow": 0.001,
+        "r2_dconf_b": 0.01,
+        "r2_dslow_b": 0.001,
+        "off_manifold_1step": 0.459,
+        "off_manifold_h4": 0.459,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.289,
+        "elapsed_sec": 31.3
+      },
+      {
+        "r2_pos_vis": -0.017,
+        "r2_pos_occ": 0.83,
+        "r2_pos_occ_local": -0.252,
+        "r2_wind": -0.015,
+        "r2_dconf": 0.034,
+        "r2_dact": 0.851,
+        "r2_dslow": 0.014,
+        "r2_dconf_b": 0.034,
+        "r2_dslow_b": 0.014,
+        "off_manifold_1step": 0.59,
+        "off_manifold_h4": 0.426,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.377,
+        "elapsed_sec": 31.1
+      }
+    ],
+    "BACE-JEPA (Belief, Marg, M=1)+IQE": [
+      {
+        "r2_pos_vis": 0.052,
+        "r2_pos_occ": 0.783,
+        "r2_pos_occ_local": -0.599,
+        "r2_wind": -0.001,
+        "r2_dconf": 0.035,
+        "r2_dact": 0.724,
+        "r2_dslow": 0.023,
+        "r2_dconf_b": 0.028,
+        "r2_dslow_b": 0.004,
+        "off_manifold_1step": 0.446,
+        "off_manifold_h4": 0.459,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.5,
+        "elapsed_sec": 85.7
+      },
+      {
+        "r2_pos_vis": -0.007,
+        "r2_pos_occ": 0.822,
+        "r2_pos_occ_local": -0.417,
+        "r2_wind": 0.023,
+        "r2_dconf": 0.02,
+        "r2_dact": 0.851,
+        "r2_dslow": 0.073,
+        "r2_dconf_b": 0.016,
+        "r2_dslow_b": 0.086,
+        "off_manifold_1step": 0.473,
+        "off_manifold_h4": 0.459,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.298,
+        "elapsed_sec": 80.2
+      },
+      {
+        "r2_pos_vis": -0.01,
+        "r2_pos_occ": 0.746,
+        "r2_pos_occ_local": -0.875,
+        "r2_wind": -0.021,
+        "r2_dconf": -0.007,
+        "r2_dact": 0.999,
+        "r2_dslow": 0.013,
+        "r2_dconf_b": -0.033,
+        "r2_dslow_b": -0.002,
+        "off_manifold_1step": 0.59,
+        "off_manifold_h4": 0.475,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.373,
+        "elapsed_sec": 79.9
+      }
+    ],
+    "Unified Causal-JEPA": [
+      {
+        "r2_pos_vis": 0.694,
+        "r2_pos_occ": 0.799,
+        "r2_pos_occ_local": -0.484,
+        "r2_wind": 0.266,
+        "r2_dconf": 0.01,
+        "r2_dact": 0.038,
+        "r2_dslow": 0.1,
+        "r2_dconf_b": 0.001,
+        "r2_dslow_b": 0.097,
+        "off_manifold_1step": 0.124,
+        "off_manifold_h4": 0.212,
+        "plan_success": 0.0,
+        "plan_best_dist": 0.998,
+        "elapsed_sec": 103.2
+      },
+      {
+        "r2_pos_vis": 0.559,
+        "r2_pos_occ": 0.845,
+        "r2_pos_occ_local": -0.235,
+        "r2_wind": 0.294,
+        "r2_dconf": -0.003,
+        "r2_dact": 0.033,
+        "r2_dslow": -0.021,
+        "r2_dconf_b": -0.024,
+        "r2_dslow_b": -0.055,
+        "off_manifold_1step": 0.14,
+        "off_manifold_h4": 0.113,
+        "plan_success": 0.0,
+        "plan_best_dist": 1.504,
+        "elapsed_sec": 98.6
+      },
+      {
+        "r2_pos_vis": 0.53,
+        "r2_pos_occ": 0.717,
+        "r2_pos_occ_local": -1.088,
+        "r2_wind": 0.072,
+        "r2_dconf": 0.091,
+        "r2_dact": 0.063,
+        "r2_dslow": 0.063,
+        "r2_dconf_b": 0.082,
+        "r2_dslow_b": 0.099,
+        "off_manifold_1step": 0.098,
+        "off_manifold_h4": 0.112,
+        "plan_success": 2.5,
+        "plan_best_dist": 1.267,
+        "elapsed_sec": 96.7
+      }
+    ]
+  },
+  "summary": {
+    "Naive H-LeWM + IQE": {
+      "r2_pos_vis": [
+        -0.057,
+        0.035
+      ],
+      "r2_pos_occ": [
+        0.788,
+        0.01
+      ],
+      "r2_pos_occ_local": [
+        -0.604,
+        0.129
+      ],
+      "r2_wind": [
+        -0.051,
+        0.018
+      ],
+      "r2_dconf": [
+        -0.015,
+        0.008
+      ],
+      "r2_dact": [
+        -0.006,
+        0.005
+      ],
+      "r2_dslow": [
+        0.163,
+        0.044
+      ],
+      "r2_dconf_b": [
+        -0.039,
+        0.024
+      ],
+      "r2_dslow_b": [
+        0.349,
+        0.079
+      ],
+      "off_manifold_1step": [
+        0.527,
+        0.068
+      ],
+      "off_manifold_h4": [
+        0.464,
+        0.017
+      ],
+      "plan_success": [
+        1.667,
+        2.357
+      ],
+      "plan_best_dist": [
+        1.074,
+        0.113
+      ],
+      "elapsed_sec": [
+        81.033,
+        5.405
+      ]
+    },
+    "ACE-JEPA (Flat, Marg, M=1) + IQE": {
+      "r2_pos_vis": [
+        -0.008,
+        0.008
+      ],
+      "r2_pos_occ": [
+        0.844,
+        0.01
+      ],
+      "r2_pos_occ_local": [
+        -0.181,
+        0.055
+      ],
+      "r2_wind": [
+        -0.001,
+        0.01
+      ],
+      "r2_dconf": [
+        0.015,
+        0.014
+      ],
+      "r2_dact": [
+        0.95,
+        0.07
+      ],
+      "r2_dslow": [
+        0.012,
+        0.008
+      ],
+      "r2_dconf_b": [
+        0.015,
+        0.014
+      ],
+      "r2_dslow_b": [
+        0.012,
+        0.008
+      ],
+      "off_manifold_1step": [
+        0.512,
+        0.056
+      ],
+      "off_manifold_h4": [
+        0.435,
+        0.017
+      ],
+      "plan_success": [
+        0.0,
+        0.0
+      ],
+      "plan_best_dist": [
+        1.382,
+        0.078
+      ],
+      "elapsed_sec": [
+        30.5,
+        0.993
+      ]
+    },
+    "BACE-JEPA (Belief, Marg, M=1)+IQE": {
+      "r2_pos_vis": [
+        0.012,
+        0.029
+      ],
+      "r2_pos_occ": [
+        0.784,
+        0.031
+      ],
+      "r2_pos_occ_local": [
+        -0.63,
+        0.188
+      ],
+      "r2_wind": [
+        0.0,
+        0.018
+      ],
+      "r2_dconf": [
+        0.016,
+        0.017
+      ],
+      "r2_dact": [
+        0.858,
+        0.112
+      ],
+      "r2_dslow": [
+        0.036,
+        0.026
+      ],
+      "r2_dconf_b": [
+        0.004,
+        0.026
+      ],
+      "r2_dslow_b": [
+        0.029,
+        0.04
+      ],
+      "off_manifold_1step": [
+        0.503,
+        0.062
+      ],
+      "off_manifold_h4": [
+        0.464,
+        0.008
+      ],
+      "plan_success": [
+        0.0,
+        0.0
+      ],
+      "plan_best_dist": [
+        1.39,
+        0.083
+      ],
+      "elapsed_sec": [
+        81.933,
+        2.666
+      ]
+    },
+    "Unified Causal-JEPA": {
+      "r2_pos_vis": [
+        0.594,
+        0.071
+      ],
+      "r2_pos_occ": [
+        0.787,
+        0.053
+      ],
+      "r2_pos_occ_local": [
+        -0.602,
+        0.358
+      ],
+      "r2_wind": [
+        0.211,
+        0.099
+      ],
+      "r2_dconf": [
+        0.033,
+        0.042
+      ],
+      "r2_dact": [
+        0.045,
+        0.013
+      ],
+      "r2_dslow": [
+        0.047,
+        0.051
+      ],
+      "r2_dconf_b": [
+        0.02,
+        0.045
+      ],
+      "r2_dslow_b": [
+        0.047,
+        0.072
+      ],
+      "off_manifold_1step": [
+        0.121,
+        0.017
+      ],
+      "off_manifold_h4": [
+        0.146,
+        0.047
+      ],
+      "plan_success": [
+        0.833,
+        1.179
+      ],
+      "plan_best_dist": [
+        1.256,
+        0.207
+      ],
+      "elapsed_sec": [
+        99.5,
+        2.729
+      ]
+    }
+  },
+  "elapsed_sec": 931.7
+}

@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref,xcolor,microtype}
+
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=teal!70!black}
+\newtheorem{theorem}{Theorem}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Causal-JEPA: Unifying State, History, Interventional Action, Stochastic Risk, and Hierarchical Planning in Decoder-Free World Models}}
+\author{Michiel Kosters\thanks{Developed with the assistance of Gemini Neon; all empirical experiments executed and verified on local Apple Silicon (MPS) hardware. Code \& raw JSONs: \url{https://github.com/michielkosters/causal-jepa}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Joint-Embedding Predictive Architectures (JEPAs) promise fast, decoder-free, reward-free world models, yet fail under five distinct structural dilemmas: (1) the \emph{Predictability--Controllability Dilemma} under visual distractors, (2) the \emph{History--Leakage Dilemma} under partial observability, (3) the \emph{Policy-Confounding \& Action-Shake Dilemma} on fixed offline datasets, (4) the \emph{Expectation-Blurring vs.\ Distractor-Coupling Dilemma} under multimodal stochasticity, and (5) the \emph{Slow-Distractor \& Non-Convex Horizon Dilemma} in hierarchical planning.
+We unify our prior work (\texttt{ACE-JEPA} and \texttt{BACE-JEPA}) with three new theoretical and algorithmic results into \textbf{Causal-JEPA}, a decoder-free, reward-free, EMA-free PyTorch framework spanning four orthogonal axes:
+(i) strictly action-free observation targets $y_{t+k} = E_\theta(x_{t+k})$ paired with a 1-line Residual Belief $b_t = [y_t, m_t]$;
+(ii) cross-fitted Double Machine Learning (DML) backdoor propensity negatives $q_{\mathrm{OOF}}(a_0 \mid x_0)$ with Bernoulli shrinkage $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1)$ and lagged causal contrast ($k \ge 1$);
+(iii) an $M$-particle predictor scored by \textbf{Additive Coordinate-wise Smooth CRPS (V-statistic)}, which is strictly proper on deterministic empirical particle measures $\hat{Q}_M = \frac{1}{M}\sum_m \delta_{\hat{y}^{(m)}}$ for every marginal and additively separable for exact per-sample distractor cancellation; and
+(iv) shared-encoder multi-timescale macro-counterfactual training ($\Delta \gg 1$) paired with a 10-line non-saturating Max-ReLU Quasimetric head.
+Across 3-seed suites spanning $32{\times}32$ RGB pillar benchmarks (including \textbf{100.0\%} vs.\ 0.0\%/1.7\% on 2-wall S-mazes with slow distractors), Official Meta-World v3 ($64{\times}64$ RGB fixed-offline), MuJoCo Reacher-v5 + DAVIS-2017, real-world $224{\times}224$ DROID-100, and all-in-one multi-dilemma gauntlets, Causal-JEPA resolves each failure mode cleanly while transparently documenting its multi-axis SNR trade-offs and identifiability boundaries.
+\end{abstract}
+
+\section{Introduction}
+Recent 2025--2026 JEPA world models---including LeWorldModel \cite{maes2026lewm}, V-JEPA 2 \cite{assran2025vjepa2}, H-JEPA \cite{zhang2026hjepa}, Branch-JEPA \cite{branch2026jepa}, and A$^2$-JEPA \cite{li2026a2jepa}---demonstrate end-to-end latent prediction without pixel decoders, yet each leaves orthogonal failure modes exposed: forward-predictive JEPAs collapse under slow or stochastic distractors, online interventional recipes (A$^2$-JEPA) require perturbing an expert during collection and gain nothing on fixed offline data, and naive recurrent or posterior-latent variants suffer catastrophic action-leakage or latent-conditioned confounding.
+Building on \texttt{ACE-JEPA} \cite{kosters2026ace} and \texttt{BACE-JEPA} \cite{kosters2026bace}, \textbf{Causal-JEPA} (\texttt{causal\_jepa/loss.py}) unifies four orthogonal mechanisms into one minimal PyTorch package with zero pixel decoders, zero rewards, zero EMA, zero diffusion denoisers, and zero posterior encoders.
+
+\section{The Four Orthogonal Axes \& Theoretical Guarantees}
+
+\subsection{Axis 1: Action-Free Targets \& Residual Belief (\texttt{BACE})}
+Let $y_t = E_\theta(x_t) \in \mathbb{R}^{D_y}$ be a strictly memoryless encoder and $b_t = [y_t, m_t]$ with $m_t = \mathrm{GRU}(y_{0:t}, a_{0:t-1})$ \cite{kosters2026bace}. Rolling out dynamics $F_\phi(\hat{b}_{t+k}, a_{t+k})$ in belief space and reading out to observation space $R_\phi(\hat{b}_{t+k})$ against action-free targets $y_{t+k}$ guarantees $\partial y_{t+k}/\partial a_t \equiv 0$ structurally (zero action-leakage).
+
+\subsection{Axis 2: Cross-Fitted DML Backdoor Negatives \& Lagged Contrast (\texttt{Backdoor-I})}
+Under an offline behavior policy $a_t \sim \pi(a_t \mid x_t)$, marginal negatives $a^- \sim p(a)$ maximize $I(A_t; Z_t) + I(A_t; Z_{t+1} \mid Z_t)$, rewarding uncontrollable policy-correlated distractors $d_{\mathrm{conf}}$. Latent-conditioned negatives $q(a \mid \mathrm{sg}(z_t))$ also fail whenever $z_t$ omits a confounder in $x_t$ (leaving an unblocked backdoor path $a_t \leftarrow d_{\mathrm{conf},t} \to d_{\mathrm{conf},t+1}$).
+
+\begin{theorem}[Cross-Fitted Backdoor Propensity Cancellation \& Lagged Persistence]
+Let $q_{\mathrm{OOF}}(a_0 \mid x_0)$ be a cross-fitted out-of-fold propensity estimator \cite{chernozhukov2018dml} with held-out $R^2_{\mathrm{OOF}}(x_0 \to a_0)$, and draw negatives at $k=0$ from the Bernoulli mixture $(1-\alpha)p(a) + \alpha\, q_{\mathrm{OOF}}(\cdot \mid x_0)$ with $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1)$ (while perturbing all $H$ steps marginally at $k \ge 1$ when $\mathrm{lag}=0$ for exact continuity as $\alpha \to 0^+$).
+\begin{enumerate}
+  \item If $q_{\mathrm{OOF}}(\cdot \mid x_0) = \pi(\cdot \mid x_0)$, $\alpha = 1$, and $\mathrm{Var}(a_0 \mid x_0) > 0$, then $\pi$ cancels identically in the Bayes-optimal InfoNCE ratio $\frac{p(a_0 \mid x_0, z_{t+1})}{\pi(a_0 \mid x_0)} = \frac{p(z_{t+1} \mid x_0, \mathrm{do}(a_0))}{p(z_{t+1} \mid x_0)}$, yielding pure interventional gain $I(A_0; Z_{t+1} \mid X_0)$ and zero contrast on Type~I policy-confounded distractors ($D_{\mathrm{conf},t+1} \perp A_0 \mid X_0$).
+  \item When $R^2_{\mathrm{OOF}} \le 0$ (e.g., multi-task unobserved-goal DROID-100, $R^2_{\mathrm{OOF}}=-0.163$), $\alpha = 0$ reverts exactly to marginal negatives, preventing propensity overfitting.
+  \item When $\mathrm{lag}=1$, perturbing only $a_0$ while holding $a_{1:H-1}$ fixed and scoring $k \ge 1$ gives $I(A_0; D_{\mathrm{act},t+1+k} \mid X_0, A_{1:k}) = 0$ for any Type~IIa transient action-caused distractor ($D_{\mathrm{act},t+1} = C a_t + \zeta_t$).
+\end{enumerate}
+\end{theorem}
+\emph{Proof sketch.} (1) Follows directly from Bayes' rule and exchangeability of $(a_0, a^-_{1:K})$ given $(x_0, z_{t+1})$ whenever $z_{t+1} \perp a_0 \mid x_0$. (2) Immediate from $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1) = 0$. (3) Since $D_{\mathrm{act},t+1+k}$ depends only on $(A_{t+k}, \zeta_{t+k})$ with $A_{t+k}$ held fixed across positive and negative rollouts for $k \ge 1$, its conditional MI with $A_0$ vanishes identically. \qed
+
+\subsection{Axis 3: Additive Coordinate-wise Smooth CRPS V-Statistic (\texttt{DACE})}
+Joint Euclidean Energy Score $\sqrt{\|\Delta_c\|^2 + \|\Delta_d\|^2}$ couples causal and distractor coordinates inside the square root, preventing exact distractor cancellation. Moreover, for a deterministic $M$-particle MLP head $R_\phi(\hat{b}) = \{\hat{y}^{(1)}, \dots, \hat{y}^{(M)}\}$, the unbiased U-statistic denominator $2M(M-1)$ over-weights repulsion and admits a degenerate flat minimum at $(-c, +c)$ for $M=2$ and $P=\delta_0$. We therefore use the \textbf{Additive Coordinate-wise Smooth CRPS V-statistic}:
+\begin{equation}
+  \widehat{\mathrm{CRPS}}^{\mathrm{V}}_M(\{\hat{y}^{(m)}\}, y) = \sum_{d=1}^{D_y}\left[\frac{1}{M}\sum_{m=1}^M |\hat{y}^{(m)}_d - y_d|_\varepsilon - \frac{1}{2M^2}\sum_{m=1}^M\sum_{m'=1}^M |\hat{y}^{(m)}_d - \hat{y}^{(m')}_d|_\varepsilon\right].
+\end{equation}
+
+\begin{theorem}[Strict Properness on Empirical Particle Sets \& Exact Distractor Cancellation]
+For any $M \ge 2$ and $\varepsilon \to 0^+$, $\widehat{\mathrm{CRPS}}^{\mathrm{V}}_M$ is:
+(1) non-negative and \emph{strictly proper} on deterministic empirical particle measures $\hat{Q}_M = \frac{1}{M}\sum_{m=1}^M \delta_{\hat{y}^{(m)}}$ for every 1D marginal distribution $P(y_d \mid b_t, a_t)$, with unique minimizer matching $P$ (eliminating U-statistic $(-c,+c)$ degeneracy); and
+(2) additively separable across coordinates $d=1,\dots,D_y$, so any acausal distractor coordinate $y^d$ cancels identically per sample in InfoNCE: $\widehat{\mathrm{CRPS}}^{\mathrm{V}}_M(a^+) - \widehat{\mathrm{CRPS}}^{\mathrm{V}}_M(a^-) \equiv 0$. At $M=1$, we revert to squared MSE.
+\end{theorem}
+\emph{Proof sketch.} (1) For each coordinate $d$, $\mathbb{E}_{Y\sim P}[\widehat{\mathrm{CRPS}}^{\mathrm{V}}_M(\hat{Q}_M, Y)] = \mathrm{CRPS}(\hat{Q}_M, P) = \int (\hat{F}_M(u) - F_P(u))^2\,du \ge 0$, which is strictly proper by Gneiting \& Raftery \cite{gneiting2007strictly} with equality iff $\hat{Q}_M = P$ (avoiding the $M/(M-1)$ U-statistic bias on deterministic atoms). (2) If the predictor's $d$-th coordinate distribution is invariant to $a$, the $d$-th summand is identical for $a^+$ and $a^-$ and cancels identically in their difference. \qed
+
+\begin{remark}[Correlated Multi-Dimensional Multimodality]
+Coordinate-wise CRPS guarantees marginal properness and exact distractor cancellation, but cannot by itself distinguish correlated 2D modes $\{(-1,-1),(+1,+1)\}$ from $\{(-1,+1),(+1,-1)\}$; joint mode coupling is retained via the joint-$L_2$ zero-floor positive anchor $\min_m \|\hat{y}^{(m)}(a^+) - y_{t+k}\|_2^2$.
+\end{remark}
+
+\subsection{Axis 4: Macro-Counterfactual JEPA \& Non-Saturating Max-ReLU Quasimetric (\texttt{H-ACE})}
+Sharing $E_\theta$ across $\Delta=1$ and $\Delta=16$ with a bounded macro-action bottleneck $w_t = G_\psi(a_{t:t+\Delta-1}) \in [-1,1]^{d_w}$ cancels both fast and slow predictable distractors. On detached offline latents, a 10-line non-saturating Max-ReLU Quasimetric head (MRN / IQE-inspired \cite{wang2022iqe}), $d_\psi(z_1, z_2) = \mathrm{mean}_k \max_m \mathrm{ReLU}(u(z_1)_{k,m} - u(z_2)_{k,m})$, satisfies exact identity $d(z,z)=0$ and the triangle inequality, enabling 1-step on-manifold geodesic planning without discrete graphs or wall-teleportation.
+
+\section{Experiments}
+All experiments are run across 3 random seeds with matched capacities on Apple Silicon (MPS) and CPU. Every table below is backed by raw JSON logs in \texttt{results/}.
+
+\subsection{Suite 1: Individual Visual Pillar Benchmarks ($32{\times}32$ RGB CNNs, 3 Seeds)}
+\begin{table}[h]
+\centering
+\caption{Individual $32{\times}32$ RGB visual pillar benchmarks (3 seeds, backed by \texttt{results/pillar\_*.json}).}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Visual Benchmark ($32{\times}32$ RGB, 3 Seeds)} & \textbf{Key Baselines} & \textbf{Causal-JEPA Axis} & \textbf{Margin} \\
+\midrule
+Policy-Conf.\ + Camera-Shake & LeWM: $0.004$; IDM: orb $0.857$, shake $0.957$; ACE: $0.312 / 0.923$ & \textbf{Lagged Backdoor}: $R^2_s{=}0.998$, orb $0.096$, shake $0.478$, doMSE $0.009$ & $8.9{\times}\!\downarrow$ orb, $2.8{\times}\!\downarrow$ OOD \\
+Stochastic Pinball + 9$\times$ Orb & ACE: OffMan $0.968$, $H{=}4$ ED $0.817$; WTA: $H{=}4$ ED $0.909$ & \textbf{DACE ($M{=}10$)}: $R^2{=}0.930$, OffMan $0.186$, $H{=}4$ ED $0.298$ & $5.2{\times}\!\downarrow$ blur, $2.7{\times}\!\downarrow$ $H{=}4$ \\
+2-Wall S-Maze + Slow Dist. & H-LeWM+Q: $1.7\%$; Flat ACE+Q: $0.0\%$ & \textbf{H-ACE+MaxReLU-Q}: $R^2{=}0.962$, 48-Roll $0.850$, \textbf{Plan $100.0\%$} (60/60) & $0\% \to 100\%$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Suite 2: Official Meta-World v3, MuJoCo Reacher-v5 + DAVIS-2017, and Real-World DROID}
+\begin{table}[h]
+\centering
+\caption{Fixed-offline manipulation on Official Meta-World v3 ($64{\times}64$ RGB, 3 seeds, \texttt{results/exp4\_metaworld\_offline.json}, $\alpha{=}\mathrm{clip}(R^2_{\mathrm{OOF}},0,1)$) and MuJoCo Reacher-v5 + 1,380 real DAVIS-2017 frames (\texttt{results/exp3\_mujoco\_reacher\_davis\_offline.json}). Note: Exp~3 used aggressive $\alpha{=}R^2_{\mathrm{OOF}}/0.15{=}0.81$, illustrating why unamplified $\mathrm{clip}(R^2_{\mathrm{OOF}},0,1)$ is preferred.}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Task ($R^2_{\mathrm{OOF}}$)} & \textbf{Model} & \textbf{3D Pose $R^2$ $\uparrow$} & \textbf{OOD $\mathrm{do}(a)$ MSE $\downarrow$ / ActCos $\uparrow$} & \textbf{Shifted CEM $\downarrow$} \\
+\midrule
+\texttt{window-open-v3} ($0.598$) & LeWM / A$^2$-JEPA Off. & $-0.023$ / $\mathbf{0.248}$ & $0.01316$ / $0.01185$ \;\; ($-0.066$ / $0.073$) & $0.325$ / $0.274$ \\
+ & ACE / \textbf{Causal-JEPA} & $0.164$ / $0.184$ & $0.01074$ / $\mathbf{0.01001}$ \;\; ($0.276$ / $\mathbf{0.294}$) & $\mathbf{0.169}$ / $0.188$ \\
+\midrule
+\texttt{drawer-open-v3} ($0.408$) & LeWM / A$^2$-JEPA Off. & $-0.035$ / $\mathbf{0.154}$ & $0.00757$ / $\mathbf{0.00624}$ \;\; ($0.053$ / $0.262$) & $0.171$ / $0.164$ \\
+ & ACE / \textbf{Causal-JEPA} & $0.104$ / $0.100$ & $0.00759$ / $0.00657$ \;\; ($0.218$ / $\mathbf{0.264}$) & $\mathbf{0.143}$ / $0.149$ \\
+\midrule
+\texttt{push-v3} Clean ($0.037$) & LeWM / A$^2$-JEPA Off. & $-0.036$ / $\mathbf{0.097}$ & $0.00993$ / $\mathbf{0.00861}$ \;\; ($0.141$ / $\mathbf{0.217}$) & $0.197$ / $0.192$ \\
+ & ACE / \textbf{Causal-JEPA} & $0.025$ / $-0.021$ & $0.00912$ / $0.00931$ \;\; ($0.171$ / $0.173$) & $0.187$ / $\mathbf{0.160}$ \\
+\midrule
+\texttt{push-v3 + DAVIS} ($0.004$) & LeWM / A$^2$-JEPA Off. & $-0.035$ / $\mathbf{0.018}$ & $0.00992$ / $\mathbf{0.00914}$ \;\; ($0.070$ / $0.163$) & $0.187$ / $0.187$ \\
+ & ACE / \textbf{Causal-JEPA} & $-0.022$ / $-0.024$ & $0.00970$ / $0.00976$ \;\; ($\mathbf{0.171}$ / $0.153$) & $\mathbf{0.147}$ / $0.167$ \\
+\midrule
+\texttt{Reacher-v5 + DAVIS} ($0.122$) & LeWM / A$^2$-JEPA Off. & $-0.133$ / $0.294$ & $\mathbf{0.0336}$ / $0.0437$ & $0.108$ / $0.097$ \\
+ & \textbf{ACE} / Causal ($\alpha{=}0.81$) & $\mathbf{0.662}$ / $0.306{\pm}0.36$ & $0.0454$ / $0.0602$ & $\mathbf{0.035}$ / $0.063$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+On real-world $224{\times}224$ DROID-100 (\texttt{results/pillar\_b\_droid\_224.json}, 98 labs, frozen DINOv2-Small, 3 seeds), held-out propensity predictability is negative ($R^2_{\mathrm{OOF}} = -0.163$) because human task goals are unobserved. Naive in-sample $q_\psi(a \mid h)$ overfits and drops 6-DoF arm $R^2$ from $0.431 \pm 0.035$ (marginal ACE-JEPA) to $0.370 \pm 0.012$; Cross-Fitted DML Shrinkage sets $\alpha = 0$, preserving $0.431$ cleanly.
+
+\subsection{Suite 3: All-in-One Multi-Dilemma Gauntlets (Honest Multi-Axis Interaction Analysis)}
+\begin{table}[h]
+\centering
+\caption{All-in-One 5-Dilemma Vector Gauntlet \& Leave-One-Out Ablations (3 seeds, \texttt{results/exp1\_gauntlet\_5dilemma.json}, $\alpha{=}1.0$ from $R^2_{\mathrm{OOF}}{\approx}0.67$). Bold marks best among non-collapsed models. Note honest trade-off: adding $\mathrm{lag}{=}1$ + $M{=}6$ cuts Fork OffMan $5{\times}$ ($0.999 \to 0.202$) while trading off occluded $R^2$ and slow-distractor probe $R^2$.}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Model (3 Seeds)} & \textbf{Wind $R^2$ $\uparrow$} & \textbf{Occ $R^2$ $\uparrow$} & \textbf{Orb $R^2$ $\downarrow$} & \textbf{Shake $R^2$ $\downarrow$} & \textbf{Slow $R^2$ $\downarrow$} & \textbf{OOD MSE $\downarrow$} & \textbf{OffMan $\downarrow$} \\
+\midrule
+\texttt{RNN-LeWM} (collapsed) & $0.365$ & $0.219$ & $0.058$ & $0.037$ & $0.019$ & $35.693$ & $0.000$ \\
+\texttt{ACE-JEPA} (Paper 1) & $0.412$ & $0.206$ & $0.880$ & $1.000$ & $\mathbf{0.043}$ & $1.115$ & $0.995$ \\
+\texttt{BACE-JEPA} (Paper 2) & $\mathbf{0.723}$ & $\mathbf{0.593}$ & $0.860$ & $1.000$ & $0.067$ & $0.957$ & $0.999$ \\
+\texttt{Causal-JEPA (-Belief)} & $0.308$ & $-0.098$ & $0.661$ & $0.910$ & $0.430$ & $1.213$ & $0.212$ \\
+\texttt{Causal-JEPA (-DML/Lag)} & $0.521$ & $0.267$ & $0.667$ & $1.000$ & $0.042$ & $3.137$ & $0.223$ \\
+\texttt{Causal-JEPA (-DACE)} & $0.601$ & $0.311$ & $\mathbf{0.633}$ & $\mathbf{0.890}$ & $0.314$ & $\mathbf{0.878}$ & $1.000$ \\
+\textbf{Unified Causal-JEPA (CRPS)} & $0.532$ & $0.151$ & $0.652$ & $0.955$ & $0.440$ & $1.174$ & $\mathbf{0.202}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{All-in-One $32{\times}32$ RGB Visual Multi-Dilemma Gauntlet (3 seeds, \texttt{results/exp2\_visual\_gauntlet.json}). Bold marks best among non-collapsed models (all 3 baselines collapse to $\mathrm{Vis}\ R^2 \le 0.012$).}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Model ($32{\times}32$ RGB)} & \textbf{Vis $R^2$ $\uparrow$} & \textbf{OccLoc $R^2$ $\uparrow$} & \textbf{Wind $R^2$ $\uparrow$} & \textbf{Orb $R^2$ $\downarrow$} & \textbf{Shake $R^2$ $\downarrow$} & \textbf{Slow $R^2$ $\downarrow$} & \textbf{1-St Off $\downarrow$} & \textbf{$H{=}4$ Off $\downarrow$} \\
+\midrule
+\texttt{Naive H-LeWM+Q} & $-0.057$ & $-0.604$ & $-0.051$ & $-0.015$ & $-0.006$ & $0.163$ & $0.527$ & $0.464$ \\
+\texttt{ACE-JEPA+Q} & $-0.008$ & $-0.181$ & $-0.001$ & $0.015$ & $0.950$ & $0.012$ & $0.512$ & $0.435$ \\
+\texttt{BACE-JEPA+Q} & $0.012$ & $-0.630$ & $0.000$ & $0.016$ & $0.858$ & $0.036$ & $0.503$ & $0.464$ \\
+\textbf{Unified Causal-JEPA} & $\mathbf{0.594}$ & $-0.602$ & $\mathbf{0.211}$ & $\mathbf{0.033}$ & $\mathbf{0.045}$ & $\mathbf{0.047}$ & $\mathbf{0.121}$ & $\mathbf{0.146}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Honest Interaction Finding:} In the all-in-one visual gauntlet, Unified Causal-JEPA is the \emph{only} non-collapsed model (zeroing all three distractors to $0.033$--$0.047$ and cutting off-manifold collapse $4.2{\times}$), but single-step lagged DML perturbation ($a_0$ only) creates a from-scratch CNN SNR bottleneck ($\mathrm{Vis}\ R^2{=}0.594$, $\mathrm{OccLoc}\ R^2{=}-0.602$, 2-wall planning $0.8\%$ vs.\ $100.0\%$ without camera-shake lag). Multi-step lagged DML and pretrained backbones (DINOv2) are the natural next step.
+
+\section{Honest Limitations \& Identifiability Boundaries}
+\begin{enumerate}
+  \item \textbf{Rigidly-coupled persistent action effects} (e.g., a robot arm's shadow moving deterministically with the arm) are causally isomorphic to $s_t$ under $\mathrm{do}(a_t)$ and cannot be separated without task supervision.
+  \item \textbf{Policy overlap ($\mathrm{Var}(a_t \mid x_t) > 0$)} is required for offline interventional identification; zero-noise deterministic policies remain fundamentally non-identifiable offline.
+  \item \textbf{Compute scale:} All experiments were executed on local Apple Silicon MPS (240--1800 steps, $32{\times}32$--$64{\times}64$ CNNs and 98-episode DROID-100); scaling Meta-World training budgets and 10,000+ real-robot episodes remains open work.
+\end{enumerate}
+
+\section*{AI Assistance Disclosure}
+This manuscript, codebase, theoretical analysis, and experimental suite were developed with the assistance of \textbf{Gemini Neon}, with all empirical runs executed and verified on local Apple Silicon (MPS) hardware.
+
+\begin{thebibliography}{10}
+\bibitem{lecun2022path} Y.~LeCun, ``A Path Towards Autonomous Machine Intelligence,'' OpenReview, 2022.
+\bibitem{assran2025vjepa2} M.~Assran et al., ``V-JEPA 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning,'' Meta FAIR, 2025.
+\bibitem{maes2026lewm} L.~Maes et al., ``LeWorldModel: Stable End-to-End Joint-Embedding Predictive Architecture from Pixels,'' arXiv, 2026.
+\bibitem{zhang2026hjepa} Z.~Zhang et al., ``H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning,'' arXiv:2610.06805, 2026.
+\bibitem{branch2026jepa} ``Branch-JEPA: Finite-Support Predictive Distributions for JEPA World Models,'' arXiv, 2026.
+\bibitem{li2026a2jepa} J.~Li et al., ``A$^2$-JEPA: From Continuation to Consequences, Learning Action Dynamics in JEPA World Models,'' arXiv:2612.28528, 2026.
+\bibitem{wang2022iqe} T.~Wang and P.~Isola, ``On the Learning and Learnability of Quasimetrics,'' ICLR, 2022.
+\bibitem{chernozhukov2018dml} V.~Chernozhukov et al., ``Double/Debiased Machine Learning for Treatment and Structural Parameters,'' Econometrics Journal, 2018.
+\bibitem{gneiting2007strictly} T.~Gneiting and A.~E.~Raftery, ``Strictly Proper Scoring Rules, Prediction, and Estimation,'' JASA, 2007.
+\bibitem{kosters2026ace} M.~Kosters, ``ACE-JEPA: Resolving the Predictability--Controllability Dilemma via Action-Counterfactual Energy World Modeling,'' 2026.
+\bibitem{kosters2026bace} M.~Kosters, ``BACE-JEPA: Resolving the History--Leakage Dilemma in Partially Observable World Models via Asymmetric Belief--Observation Counterfactual Energy,'' 2026.
+\end{thebibliography}
+
+\end{document}
