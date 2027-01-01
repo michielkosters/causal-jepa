@@ -6,13 +6,14 @@ strictly orthogonal axes of causal world modeling:
   Axis 1 (BACE):        Strictly memoryless, action-free observation targets y_{t+k}
                         + 1-line Residual Belief b_t = [y_t, GRU(y_{0:t}, a_{0:t-1})].
   Axis 2 (Backdoor-I):  Cross-fitted DML propensity-matched counterfactual negatives
-                        with automatic shrinkage alpha = max(0, R^2_OOF(x -> a))
+                        with Bernoulli shrinkage alpha = clip(R^2_OOF(x -> a), 0, 1)
                         + optional lagged contrast (k >= lag) for transient action-shake.
-  Axis 3 (DACE):        M-particle distributional readout scored by unbiased Smooth
-                        Multiquadric Energy Score + zero-floor WTA positive anchor
-                        (reduces smoothly to deterministic MSE when M == 1).
-  Axis 4 (H-ACE + IQE): Shared-encoder multi-timescale macro-action counterfactual loss
-                        + 10-line non-saturating Interval Quasimetric Embedding (IQE)
+  Axis 3 (DACE):        M-particle distributional readout scored by Additive Coordinate-wise
+                        Smooth CRPS (V-statistic) + zero-floor WTA positive anchor
+                        (strictly proper on deterministic empirical particle measures;
+                        reduces smoothly to deterministic MSE when M == 1).
+  Axis 4 (H-ACE + Q):   Shared-encoder multi-timescale macro-action counterfactual loss
+                        + 10-line non-saturating Max-ReLU Quasimetric Head (MRN / IQE-inspired)
                         for non-convex long-horizon geodesic planning.
 """
 
@@ -96,7 +97,7 @@ def sample_propensity_negatives(
       - alpha == 0.0 (or mu_oof is None): pure in-batch marginal shuffling p(a).
       - alpha == 1.0: pure backdoor propensity-matched residual shuffling
                       a^-_j = mu_oof(x_0) + std_oof(x_0) * r_j.
-      - alpha = max(0, R^2_OOF(x -> a)): interpolates smoothly between marginal and
+      - alpha = clip(R^2_OOF(x -> a), 0, 1): Bernoulli mixture between marginal and
         backdoor propensity negatives, guaranteeing zero propensity-overfitting degradation!
 
     Args:

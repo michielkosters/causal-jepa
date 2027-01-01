@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 from causal_jepa import (
-    IntervalQuasimetricHead,
+    MaxReLUQuasimetricHead,
     causal_jepa_loss,
     freeze_params,
     iqe_reachability_loss,
@@ -127,7 +127,7 @@ def test_macro_and_quasimetric_triangle_inequality():
     hloss.backward()
     assert torch.isfinite(hloss) and enc.weight.grad is not None
 
-    q = IntervalQuasimetricHead(DY)
+    q = MaxReLUQuasimetricHead(DY)
     za, zb, zc = torch.randn(32, DY), torch.randn(32, DY), torch.randn(32, DY)
     assert (q(za, za) == 0).all()
     assert (q(za, zc) <= q(za, zb) + q(zb, zc) + 1e-5).all(), "Triangle inequality violated!"

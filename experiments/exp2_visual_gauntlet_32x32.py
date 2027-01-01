@@ -50,7 +50,7 @@ from causal_jepa import (
     macro_causal_jepa_loss,
 )
 
-DEVICE = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu"))
 ACT_DIM = 3  # (a_x, a_y, a_sprint)
 
 

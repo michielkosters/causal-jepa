@@ -1,5 +1,6 @@
 from .loss import (
     IntervalQuasimetricHead,
+    MaxReLUQuasimetricHead,
     causal_jepa_loss,
     freeze_params,
     iqe_reachability_loss,
@@ -11,6 +12,7 @@ from .loss import (
 __all__ = [
     "causal_jepa_loss",
     "macro_causal_jepa_loss",
+    "MaxReLUQuasimetricHead",
     "IntervalQuasimetricHead",
     "iqe_reachability_loss",
     "smooth_energy_score",
