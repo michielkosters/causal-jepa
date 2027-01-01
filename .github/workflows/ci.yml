@@ -16,4 +16,5 @@ jobs:
           python-version: "3.11"
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install pytest
-      - run: PYTHONPATH=. pytest -v
+      - run: pip install --no-deps -e .
+      - run: pytest -v

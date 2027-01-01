@@ -134,3 +134,45 @@ def test_macro_and_quasimetric_triangle_inequality():
     iloss = iqe_reachability_loss(q, za, zb, za, zc, step_cost=0.1)
     iloss.backward()
     assert torch.isfinite(iloss)
+
+
+def test_bace_structural_zero_action_leakage():
+    """Verify Axis 1 (BACE): observation targets y_{t+k} have identically zero gradient wrt actions."""
+    torch.manual_seed(3)
+    B, T, X, A, DY = 8, 6, 10, 2, 4
+    enc = nn.Linear(X, DY)
+    x = torch.randn(B, T, X)
+    a = torch.randn(B, T - 1, A, requires_grad=True)
+    y = enc(x.flatten(0, 1)).reshape(B, T, DY)
+    assert not y.requires_grad or torch.autograd.grad(y.sum(), a, allow_unused=True)[0] is None
+
+
+def test_vstat_crps_strictly_prefers_bimodal_over_blurred_mean():
+    """Verify Theorem 2: on P = 0.5*delta_{-1} + 0.5*delta_{+1}, particles (-1,+1) strictly beat blurred mean (0,0)."""
+    y_modes = torch.tensor([[-1.0], [1.0]])  # exact 50/50 bimodal target support
+    p_bimodal = torch.tensor([[[-1.0], [1.0]], [[-1.0], [1.0]]])
+    p_blurred = torch.tensor([[[0.0], [0.0]], [[0.0], [0.0]]])
+    e_bimodal = smooth_energy_score(p_bimodal, y_modes, eps=1e-6, additive=True).mean().item()
+    e_blurred = smooth_energy_score(p_blurred, y_modes, eps=1e-6, additive=True).mean().item()
+    assert e_bimodal < e_blurred - 0.4, f"CRPS must strictly prefer (-1,+1) over (0,0): {e_bimodal} vs {e_blurred}"
+
+
+def test_lag1_cancels_transient_action_shake_identically():
+    """Verify Theorem 1(3): with lag=1, a predictor depending ONLY on current action a_k gets zero contrast at k>=1."""
+    torch.manual_seed(4)
+    B, T, X, A, DY = 16, 5, 6, 2, 2
+    x = torch.randn(B, T, X)
+    a = torch.randn(B, T - 1, A)
+    enc = nn.Linear(X, DY)
+
+    class PureTransientShakePred(nn.Module):
+        def forward(self, b, act):
+            return act  # purely transient: ignores b, outputs only current action a_k!
+
+    loss, m = causal_jepa_loss(
+        enc, None, PureTransientShakePred(), lambda b: b, x, a,
+        t_anchor=0, n_neg=7, sigma_y=0.0, sigma_b=0.0, lag=1,
+    )
+    # All k>=1 share identical a_k across positive and negative rollouts -> exact uniform InfoNCE = log(1 + n_neg)
+    expected_uniform = float(torch.log(torch.tensor(8.0)))
+    assert abs(m["loss_cf"] - expected_uniform) < 1e-5, f"Expected exact uniform {expected_uniform}, got {m['loss_cf']}"

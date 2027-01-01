@@ -55,7 +55,7 @@
 | **Real-World `DROID-100`** 3-Step Open-Loop Rollout MSE ↓ | `96.01` | `776.59` | **`1.17`** | **`1.81`** |
 
 - **Official Meta-World v3 (`64×64` CNNs from scratch, 4 tasks including `push-v3 + DAVIS-2017`, `results/exp4_metaworld_offline.json`):** 4-task mean Shifted-Goal Visual CEM distance: **`ACE-JEPA` (`0.161`) & `Causal-JEPA` (`0.166`)** beat `A²-JEPA Offline` (`0.204`, +23% worse) and `LeWM` (`0.220`, +33% worse) on **all 4 tasks**; `4.0×` higher Action-Effect Direction Cosine on `window-open-v3` (`0.294` vs `0.073`).
-- **MuJoCo `Reacher-v5` + 1,380 real `DAVIS-2017` frames (`results/exp3_mujoco_reacher_davis_offline.json`):** **`ACE-JEPA`** beats `A²-JEPA Offline` **`2.25×`** on Pose $R^2$ (`0.662` vs `0.294`) and **`2.7×`** on Shifted-Goal CEM (`0.035` vs `0.097`).
+- **MuJoCo `Reacher-v5` + 1,380 real `DAVIS-2017` frames (`results/exp3_mujoco_reacher_davis_offline.json`):** **`ACE-JEPA`** beats `A²-JEPA Offline` **`2.25×`** on Pose $R^2$ (`0.662` vs `0.294`) and **`2.7×`** on Shifted-Goal CEM (`0.035` vs `0.097`); note that `Causal-JEPA` with aggressive ramped $\alpha = R^2_{\mathrm{OOF}}/0.15 = 0.81$ scored `0.306 ± 0.36` / `0.063`, motivating unamplified $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1)$.
 - **Honest nuance on clean frozen DINOv2 & CLS-token DROID:** On clean, distractor-free `drawer-open-v3` and `push-v3` with frozen `DINOv2-Small`, `A²-JEPA Offline` achieves higher single-task Pose $R^2$ and lower CEM, whereas `Causal-JEPA` / `ACE-JEPA` win `window-open-v3` (highest confounding, `2×` better CEM), the 3-task mean CEM, all 4 from-scratch CNN Meta-World tasks, MuJoCo + DAVIS clutter, and cut real-world `DROID-100` 3-step rollout MSE by **`53–665×`**. Note that on `exp5` (single-vector CLS tokens), all 4 models score near-zero on 3-frame blackouts (`-0.009`/`-0.025` vs `-0.067`/`-0.089`), whereas 256-patch spatial-attention `BACE` retains `+0.415` (`bace-jepa`).
 
 ### 3. All-in-One Multi-Dilemma Gauntlets (3 Seeds)
@@ -68,7 +68,7 @@
 
 ```bash
 pip install git+https://github.com/michielkosters/causal-jepa.git
-pytest -v  # 6/6 mathematical property & unit tests pass in <1s
+pytest -v  # 9/9 mathematical property & unit tests pass in <1s
 ```
 
 ```python
@@ -88,6 +88,16 @@ loss, metrics = causal_jepa_loss(
 1. **Rigidly-coupled persistent action effects** (e.g., a robot arm's own shadow moving deterministically with the arm) are causally isomorphic to $s_t$ under $\mathrm{do}(a_t)$ and cannot be separated without task supervision.
 2. **Offline policy overlap ($\mathrm{Var}(a_t \mid x_t) > 0$)** is required for interventional identification; zero-noise deterministic behavior policies remain fundamentally non-identifiable offline.
 3. **Compute scale:** While Suite 2 scales to `224×224` `DINOv2-Small` on NVIDIA L4 GPUs (150 eps/task Meta-World v3 and 98-lab `DROID-100`), scaling to 10,000+ real-robot episodes and end-to-end unfrozen ViT backbones remains open work.
+
+## Citation
+```bibtex
+@article{kosters2026causaljepa,
+  title={Causal-JEPA: Unifying State, History, Interventional Action, Stochastic Risk, and Hierarchical Planning in Decoder-Free World Models},
+  author={Kosters, Michiel},
+  year={2026},
+  note={Code and raw results: https://github.com/michielkosters/causal-jepa}
+}
+```
 
 ## AI Assistance Disclosure
 This repository, paper, theoretical analysis, and experimental suite were developed with the assistance of **Gemini Neon**, with all empirical runs executed and verified on local Apple Silicon (MPS) and Google Colab NVIDIA L4 GPU hardware.

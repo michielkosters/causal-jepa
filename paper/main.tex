@@ -36,14 +36,14 @@ Let $y_t = E_\theta(x_t) \in \mathbb{R}^{D_y}$ be a strictly memoryless encoder 
 Under an offline behavior policy $a_t \sim \pi(a_t \mid x_t)$, marginal negatives $a^- \sim p(a)$ maximize $I(A_t; Z_t) + I(A_t; Z_{t+1} \mid Z_t)$, rewarding uncontrollable policy-correlated distractors $d_{\mathrm{conf}}$. Latent-conditioned negatives $q(a \mid \mathrm{sg}(z_t))$ also fail whenever $z_t$ omits a confounder in $x_t$ (leaving an unblocked backdoor path $a_t \leftarrow d_{\mathrm{conf},t} \to d_{\mathrm{conf},t+1}$).
 
 \begin{theorem}[Cross-Fitted Backdoor Propensity Cancellation \& Lagged Persistence]
-Let $q_{\mathrm{OOF}}(a_0 \mid x_0)$ be a cross-fitted out-of-fold propensity estimator \cite{chernozhukov2018dml} with held-out $R^2_{\mathrm{OOF}}(x_0 \to a_0)$, and draw negatives at $k=0$ from the Bernoulli mixture $(1-\alpha)p(a) + \alpha\, q_{\mathrm{OOF}}(\cdot \mid x_0)$ with $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1)$ (while perturbing all $H$ steps marginally at $k \ge 1$ when $\mathrm{lag}=0$ for exact continuity as $\alpha \to 0^+$).
+Fix anchor time $t=0$ without loss of generality. Let $q_{\mathrm{OOF}}(a_0 \mid x_0)$ be a cross-fitted out-of-fold propensity estimator \cite{chernozhukov2018dml} with held-out $R^2_{\mathrm{OOF}}(x_0 \to a_0)$, and draw negatives at $k=0$ from the Bernoulli mixture $(1-\alpha)p(a) + \alpha\, q_{\mathrm{OOF}}(\cdot \mid x_0)$ with $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1)$ (while perturbing all $H$ steps marginally at $k \ge 1$ when $\mathrm{lag}=0$ for exact continuity as $\alpha \to 0^+$).
 \begin{enumerate}
-  \item If $q_{\mathrm{OOF}}(\cdot \mid x_0) = \pi(\cdot \mid x_0)$, $\alpha = 1$, and $\mathrm{Var}(a_0 \mid x_0) > 0$, then $\pi$ cancels identically in the Bayes-optimal InfoNCE ratio $\frac{p(a_0 \mid x_0, z_{t+1})}{\pi(a_0 \mid x_0)} = \frac{p(z_{t+1} \mid x_0, \mathrm{do}(a_0))}{p(z_{t+1} \mid x_0)}$, yielding pure interventional gain $I(A_0; Z_{t+1} \mid X_0)$ and zero contrast on Type~I policy-confounded distractors ($D_{\mathrm{conf},t+1} \perp A_0 \mid X_0$).
+  \item If $q_{\mathrm{OOF}}(\cdot \mid x_0) = \pi(\cdot \mid x_0)$, $\alpha = 1$, and $\mathrm{Var}(a_0 \mid x_0) > 0$, then since $X_0$ is backdoor-admissible under $a_0 \sim \pi(\cdot \mid x_0)$, $\pi$ cancels identically in the Bayes-optimal InfoNCE ratio $\frac{p(a_0 \mid x_0, z_1)}{\pi(a_0 \mid x_0)} = \frac{p(z_1 \mid x_0, \mathrm{do}(a_0))}{p(z_1 \mid x_0)}$, yielding pure interventional gain $I(A_0; Z_1 \mid X_0)$ and zero contrast on Type~I policy-confounded distractors ($D_{\mathrm{conf},1} \perp A_0 \mid X_0$).
   \item When $R^2_{\mathrm{OOF}} \le 0$ (e.g., multi-task unobserved-goal DROID-100, $R^2_{\mathrm{OOF}}=-0.163$), $\alpha = 0$ reverts exactly to marginal negatives, preventing propensity overfitting.
-  \item When $\mathrm{lag}=1$, perturbing only $a_0$ while holding $a_{1:H-1}$ fixed and scoring $k \ge 1$ gives $I(A_0; D_{\mathrm{act},t+1+k} \mid X_0, A_{1:k}) = 0$ for any Type~IIa transient action-caused distractor ($D_{\mathrm{act},t+1} = C a_t + \zeta_t$).
+  \item When $\mathrm{lag}=1$, perturbing only $a_0$ while holding $a_{1:H-1}$ fixed and scoring $k \ge 1$ gives $I(A_0; D_{\mathrm{act},1+k} \mid X_0, A_{1:k}) = 0$ for any Type~IIa transient action-caused distractor ($D_{\mathrm{act},1+k} = C A_k + \zeta_k$).
 \end{enumerate}
 \end{theorem}
-\emph{Proof sketch.} (1) Follows directly from Bayes' rule and exchangeability of $(a_0, a^-_{1:K})$ given $(x_0, z_{t+1})$ whenever $z_{t+1} \perp a_0 \mid x_0$. (2) Immediate from $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1) = 0$. (3) Since $D_{\mathrm{act},t+1+k}$ depends only on $(A_{t+k}, \zeta_{t+k})$ with $A_{t+k}$ held fixed across positive and negative rollouts for $k \ge 1$, its conditional MI with $A_0$ vanishes identically. \qed
+\emph{Proof sketch.} (1) Since $a_0 \sim \pi(\cdot \mid x_0)$, $X_0$ blocks all backdoor paths into $A_0$; the ratio identity follows from Bayes' rule and exchangeability of $(a_0, a^-_{1:K})$ given $(x_0, z_1)$ whenever $z_1 \perp a_0 \mid x_0$. (2) Immediate from $\alpha = \mathrm{clip}(R^2_{\mathrm{OOF}}, 0, 1) = 0$. (3) Since $D_{\mathrm{act},1+k}$ depends only on $(A_k, \zeta_k)$ with $A_k$ held fixed across positive and negative rollouts for $k \ge 1$, its conditional MI with $A_0$ vanishes identically. \qed
 
 \subsection{Axis 3: Additive Coordinate-wise Smooth CRPS V-Statistic (\texttt{DACE})}
 Joint Euclidean Energy Score $\sqrt{\|\Delta_c\|^2 + \|\Delta_d\|^2}$ couples causal and distractor coordinates inside the square root, preventing exact distractor cancellation. Moreover, for a deterministic $M$-particle MLP head $R_\phi(\hat{b}) = \{\hat{y}^{(1)}, \dots, \hat{y}^{(M)}\}$, the unbiased U-statistic denominator $2M(M-1)$ over-weights repulsion and admits a degenerate flat minimum at $(-c, +c)$ for $M=2$ and $P=\delta_0$. We therefore use the \textbf{Additive Coordinate-wise Smooth CRPS V-statistic}:
@@ -69,14 +69,17 @@ Sharing $E_\theta$ across $\Delta=1$ and $\Delta=16$ with a bounded macro-action
 All experiments are run across 3 random seeds with matched capacities on Apple Silicon (MPS) and Google Colab NVIDIA L4 GPUs. Every table and figure below is backed by raw JSON logs in \texttt{results/}.
 
 \subsection{Suite 1: Individual Visual Pillar Benchmarks ($32{\times}32$ RGB CNNs, 3 Seeds)}
-\begin{figure}[h]
+Figure~\ref{fig:pillars} and Table~\ref{tab:pillars} summarize the three individual $32{\times}32$ RGB visual pillar benchmarks.
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig1_pillars_breakthrough.png}
-\caption{Visual Pillar Benchmarks ($32{\times}32$ RGB CNNs, 3 seeds, \texttt{results/pillar\_*.json}). \textbf{A:} Lagged DML Backdoor cuts policy-orb leakage $8.9{\times}$ and camera-shake $2.0{\times}$ at $R^2_s{=}0.998$. \textbf{B:} Additive Smooth CRPS V-statistic ($M{=}10$) cuts off-manifold blur $5.2{\times}$ and $H{=}4$ ancestral rollout error $2.7{\times}$. \textbf{C:} Shared-encoder H-ACE + 10-line Max-ReLU Quasimetric solves \textbf{100.0\%} (60/60) of 2-wall S-maze goals under slow distractors vs.\ 0.0\%/1.7\%.}
+\caption{Visual Pillar Benchmarks ($32{\times}32$ RGB CNNs, 3 seeds, \texttt{results/pillar\_*.json}). \textbf{A:} Lagged DML Backdoor cuts policy-orb leakage $8.9{\times}$ and camera-shake $2.0{\times}$ at $R^2_s{=}0.998$. \textbf{B:} Additive Smooth CRPS V-statistic ($M{=}10$) cuts off-manifold blur $5.2{\times}$ vs.\ ACE and $H{=}4$ ancestral rollout error $2.7{\times}$. \textbf{C:} Shared-encoder H-ACE + 10-line Max-ReLU Quasimetric solves \textbf{100.0\%} (60/60) of 2-wall S-maze goals under slow distractors vs.\ 0.0\%/1.7\%.}
+\label{fig:pillars}
 \end{figure}
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Individual $32{\times}32$ RGB visual pillar benchmarks (3 seeds, backed by \texttt{results/pillar\_*.json}).}
+\label{tab:pillars}
 \footnotesize
 \begin{tabular}{@{}p{2.9cm}p{4.3cm}p{5.5cm}p{2.7cm}@{}}
 \toprule
@@ -90,14 +93,17 @@ Stochastic Pinball + 9$\times$ Orb & ACE: OffMan $0.968$, $H{=}4$ ED $0.817$; WT
 \end{table}
 
 \subsection{Suite 2: Official Meta-World v3 ($64^2$ CNN \& $224^2$ DINOv2 GPU), MuJoCo Reacher-v5 + DAVIS, and Real-World DROID-100}
-\begin{figure}[h]
+Figure~\ref{fig:robotics} and Tables~\ref{tab:mw64}--\ref{tab:gpu224} present fixed-offline manipulation and real-robot benchmarks.
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig2_robotics_benchmarks.png}
-\caption{Robotics Benchmarks (3 seeds, \texttt{results/exp3\_*}, \texttt{exp4\_*}, \texttt{exp4b\_*}, \texttt{exp5\_*}). \textbf{A:} Official Meta-World v3 Shifted-Goal Visual CEM across all four $64{\times}64$ CNN tasks and the 3-task mean at $224{\times}224$ \texttt{DINOv2-Small} (NVIDIA L4 GPU). \textbf{B:} MuJoCo Reacher-v5 + 1,380 real DAVIS-2017 frames ($2.25{\times}$ Pose $R^2$, $2.8{\times}\!\downarrow$ Shifted CEM). \textbf{C:} Real-world $224{\times}224$ DROID-100 (98 Franka Panda labs, NVIDIA L4 GPU): ACE-JEPA and Causal-JEPA cut 3-step open-loop rollout MSE by $53$--$665{\times}$ vs.\ collapsed LeWM and offline A$^2$-JEPA.}
+\caption{Robotics Benchmarks (3 seeds, \texttt{results/exp3\_*}, \texttt{exp4\_*}, \texttt{exp4b\_*}, \texttt{exp5\_*}). \textbf{A:} Official Meta-World v3 Shifted-Goal Visual CEM across all four $64{\times}64$ CNN tasks and the 3-task mean at $224{\times}224$ \texttt{DINOv2-Small} (NVIDIA L4 GPU). \textbf{B:} MuJoCo Reacher-v5 + 1,380 real DAVIS-2017 frames ($2.25{\times}$ Pose $R^2$, $2.7{\times}\!\downarrow$ Shifted CEM). \textbf{C:} Real-world $224{\times}224$ DROID-100 (98 Franka Panda labs, NVIDIA L4 GPU): ACE-JEPA and Causal-JEPA cut 3-step open-loop rollout MSE by $53$--$665{\times}$ vs.\ collapsed LeWM and offline A$^2$-JEPA.}
+\label{fig:robotics}
 \end{figure}
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \caption{Fixed-offline manipulation on Official Meta-World v3 ($64{\times}64$ RGB, 3 seeds, \texttt{results/exp4\_metaworld\_offline.json}, $\alpha{=}\mathrm{clip}(R^2_{\mathrm{OOF}},0,1)$) and MuJoCo Reacher-v5 + 1,380 real DAVIS-2017 frames (\texttt{results/exp3\_mujoco\_reacher\_davis\_offline.json}). Note: Exp~3 used aggressive $\alpha{=}R^2_{\mathrm{OOF}}/0.15{=}0.81$, illustrating why unamplified $\mathrm{clip}(R^2_{\mathrm{OOF}},0,1)$ is preferred.}
+\label{tab:mw64}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
@@ -122,9 +128,10 @@ Stochastic Pinball + 9$\times$ Orb & ACE: OffMan $0.968$, $H{=}4$ ED $0.817$; WT
 \end{tabular}}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Scaled NVIDIA L4 GPU Benchmarks ($224{\times}224$ RGB + Frozen \texttt{DINOv2-Small}, 3 seeds): Official Meta-World v3 (150 offline + 40 OOD eps/task, 1,500 steps, \texttt{results/exp4b\_metaworld\_dinov2\_colab.json}) and Real-World DROID-100 (98 Franka Panda labs, 6,470 frames, \texttt{results/exp5\_droid\_causal\_colab.json}).}
+\label{tab:gpu224}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
@@ -145,9 +152,11 @@ Stochastic Pinball + 9$\times$ Orb & ACE: OffMan $0.968$, $H{=}4$ ED $0.817$; WT
 On $224{\times}224$ \texttt{DINOv2-Small} Meta-World v3, Causal-JEPA improves 3D Pose $R^2$ over marginal ACE-JEPA on \emph{all 3 tasks} ($0.177$ vs.\ $0.133$, $+0.026$ vs.\ $-0.049$, $0.187$ vs.\ $0.154$), wins \texttt{window-open-v3} (highest policy confounding, $R^2_{\mathrm{OOF}}{=}0.673$) by $2{\times}$ in CEM over offline A$^2$-JEPA, and beats both LeWM and offline A$^2$-JEPA in 3-task mean CEM ($0.080$/$0.082$ vs.\ $0.100$/$0.109$); honestly, on clean distractor-free \texttt{drawer-open-v3}/\texttt{push-v3} with frozen DINOv2, offline A$^2$-JEPA achieves higher single-task Pose $R^2$ and lower CEM. On real-world $224{\times}224$ DROID-100 (CLS-token features), both LeWM and offline A$^2$-JEPA collapse ($R^2 < 0$, 3-step MSE $96$--$777$), whereas ACE-JEPA and Causal-JEPA remain well-conditioned ($53$--$665{\times}$ lower rollout MSE; note that with single-vector CLS tokens rather than 256-patch spatial attention, all 4 models score near-zero on 3-frame blackouts: $-0.009$/$-0.025$ vs.\ $-0.067$/$-0.089$, whereas spatial-patch BACE retains $+0.415$ \cite{kosters2026bace}). Separately, on spatial-patch DROID-100 (\texttt{results/pillar\_b\_droid\_224.json}), Cross-Fitted DML Shrinkage detects $R^2_{\mathrm{OOF}}{=}-0.163$ and sets $\alpha{=}0$, preventing in-sample propensity overfitting ($0.431$ vs.\ $0.370$).
 
 \subsection{Suite 3: All-in-One Multi-Dilemma Gauntlets (Honest Multi-Axis Interaction Analysis)}
-\begin{table}[h]
+Tables~\ref{tab:gauntlet_vec}--\ref{tab:gauntlet_vis} evaluate all axes simultaneously on vector and $32{\times}32$ RGB gauntlets.
+\begin{table}[!htbp]
 \centering
-\caption{All-in-One 5-Dilemma Vector Gauntlet \& Leave-One-Out Ablations (3 seeds, \texttt{results/exp1\_gauntlet\_5dilemma.json}, $\alpha{=}1.0$ from $R^2_{\mathrm{OOF}}{\approx}0.67$). Bold marks best among non-collapsed models. Note honest trade-off: adding $\mathrm{lag}{=}1$ + $M{=}6$ cuts Fork OffMan $5{\times}$ ($0.999 \to 0.202$) while trading off occluded $R^2$ and slow-distractor probe $R^2$.}
+\caption{All-in-One 5-Dilemma Vector Gauntlet \& Leave-One-Out Ablations (3 seeds, \texttt{results/exp1\_gauntlet\_5dilemma.json}; synthetic gauntlets \texttt{exp1}/\texttt{exp2} use ramped $\alpha{=}\mathrm{clip}(R^2_{\mathrm{OOF}}/0.15,0,1){=}1.0$, whereas robotics suites \texttt{exp4}/\texttt{exp4b}/\texttt{exp5} use unamplified $\mathrm{clip}(R^2_{\mathrm{OOF}},0,1)$). Bold marks best among non-collapsed models. Note honest trade-off: adding $\mathrm{lag}{=}1$ + $M{=}6$ cuts Fork OffMan $5{\times}$ ($0.999 \to 0.202$) while trading off occluded $R^2$ and slow-distractor probe $R^2$.}
+\label{tab:gauntlet_vec}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccc@{}}
@@ -165,9 +174,10 @@ On $224{\times}224$ \texttt{DINOv2-Small} Meta-World v3, Causal-JEPA improves 3D
 \end{tabular}}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[!htbp]
 \centering
 \caption{All-in-One $32{\times}32$ RGB Visual Multi-Dilemma Gauntlet (3 seeds, \texttt{results/exp2\_visual\_gauntlet.json}). Bold marks best among non-collapsed models (all 3 baselines collapse to $\mathrm{Vis}\ R^2 \le 0.012$).}
+\label{tab:gauntlet_vis}
 \small
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccc@{}}
@@ -184,6 +194,7 @@ On $224{\times}224$ \texttt{DINOv2-Small} Meta-World v3, Causal-JEPA improves 3D
 
 \textbf{Honest Interaction Finding \& GPU Scaling:} At 1,800 MPS steps in the all-in-one visual gauntlet, Unified Causal-JEPA is the \emph{only} non-collapsed model (zeroing all three distractors to $0.033$--$0.047$ and cutting off-manifold collapse $4.2{\times}$), while single-step lagged DML creates a from-scratch CNN SNR bottleneck ($\mathrm{Vis}\ R^2{=}0.594$, $\mathrm{OccLoc}\ R^2{=}-0.602$). Scaling the exact same script to 6,000 steps on NVIDIA L4 GPU (\texttt{results/exp2\_visual\_gauntlet\_6000\_colab.json}) confirms that all three baselines \emph{still} collapse ($\mathrm{Vis}\ R^2 \le -0.010$), whereas Unified Causal-JEPA reaches $\mathrm{Vis}\ R^2{=}0.901$ and $\mathrm{OccLoc}\ R^2{=}+0.453$ on Seed~0 ($0.786 / +0.148$ on Seed~2; 3-seed mean $\mathrm{OccLoc}\ R^2$ flips from $-0.602 \to +0.171$, all three distractors $\le 0.039$). Honestly, however, 6,000-step training exhibits 1 unconverged seed (Seed~1: $0.007$, yielding 3-seed mean $\mathrm{Vis}\ R^2{=}0.565$) and regresses off-manifold error ($0.121 \to 0.546$ at 1-step, $0.146 \to 0.462$ at $H{=}4$), leaving stable 4-dilemma joint optimization and 2-wall planning as open work.
 
+\clearpage
 \section{Honest Limitations \& Identifiability Boundaries}
 \begin{enumerate}
   \item \textbf{Rigidly-coupled persistent action effects} (e.g., a robot arm's shadow moving deterministically with the arm) are causally isomorphic to $s_t$ under $\mathrm{do}(a_t)$ and cannot be separated without task supervision.
